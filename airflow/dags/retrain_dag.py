@@ -11,8 +11,16 @@ API = os.getenv("SENTINEL_API", "http://api:8000")
 MIN_NEW_FEEDBACK = int(os.getenv("MIN_NEW_FEEDBACK", "200"))
 
 
+def _token():
+    """Sign in with a dedicated admin service account (SENTINEL_ADMIN_ID / SENTINEL_ADMIN_PASSWORD)."""
+    body = json.dumps({"identifier": os.environ["SENTINEL_ADMIN_ID"], "password": os.environ["SENTINEL_ADMIN_PASSWORD"]}).encode()
+    req = urllib.request.Request(f"{API}/auth/login", data=body, method="POST", headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())["token"]
+
+
 def _call(path, method="GET"):
-    req = urllib.request.Request(f"{API}{path}", method=method, headers={"X-Admin-Key": os.getenv("ADMIN_KEY", "")})
+    req = urllib.request.Request(f"{API}{path}", method=method, data=b"" if method == "POST" else None, headers={"Authorization": f"Bearer {_token()}"})
     with urllib.request.urlopen(req, timeout=900) as r:
         return json.loads(r.read())
 

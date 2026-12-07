@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Loader2, UploadCloud } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { ErrorNote, Panel, Stat, Title, tooltipStyle } from "@/components/ui";
@@ -12,12 +12,15 @@ export default function Batch() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [drag, setDrag] = useState(false);
+  const [filter, setFilter] = useState("All");
+  const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
   const run = async (file?: File) => {
     if (!file) return; setBusy(true); setErr("");
     try { setRes(await api.batch(file)); } catch (e: any) { setErr(e.message); setRes(null); } finally { setBusy(false); }
   };
+  const rows = useMemo(() => (res?.top ?? []).filter((r) => (filter === "All" || r.risk_band === filter) && String(r.student_id ?? r.prediction_id).toLowerCase().includes(q.toLowerCase())), [res, filter, q]);
   const pie = res ? Object.entries(res.summary).map(([name, value]) => ({ name, value })) : [];
 
   return (
@@ -43,8 +46,13 @@ export default function Batch() {
           </Panel>
           <Panel className="overflow-x-auto">
             <h2 className="mb-4 font-display text-xl font-semibold">Highest risk first</h2>
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {["All", "High", "Medium", "Low"].map((f) => (
+                <button key={f} onClick={() => setFilter(f)} className={`rounded-full border px-3.5 py-1 text-sm transition ${filter === f ? "border-iris bg-iris/20 text-white" : "border-edge text-mist hover:border-iris/60"}`}>{f}</button>))}
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search student id" aria-label="Search student id" className="ml-auto w-44 rounded-full border border-edge bg-transparent px-4 py-1.5 text-sm outline-none focus:border-iris" />
+            </div>
             <table className="w-full text-sm"><thead className="text-left text-mist"><tr><th className="pb-2">Student</th><th className="pb-2">Risk</th><th className="pb-2">Band</th></tr></thead>
-              <tbody>{res.top.slice(0, 25).map((r) => (
+              <tbody>{rows.length === 0 && <tr><td colSpan={3} className="py-8 text-center text-mist">No students match.</td></tr>}{rows.slice(0, 50).map((r) => (
                 <tr key={r.prediction_id} className="border-t border-edge"><td className="py-2.5">{r.student_id ?? r.prediction_id}</td>
                   <td className="tabular-nums">{pct(r.probability, 1)}</td><td><span className="rounded-full px-3 py-1 text-xs" style={{ background: bandColor(r.risk_band) + "22", color: bandColor(r.risk_band) }}>{r.risk_band}</span></td></tr>))}</tbody></table>
           </Panel>

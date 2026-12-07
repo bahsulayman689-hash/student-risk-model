@@ -15,3 +15,8 @@ export const ErrorNote = ({ msg }: { msg: string }) => (
   <div role="alert" className="rounded-2xl border border-coral/40 bg-coral/10 p-4 text-sm text-coral">{msg}. Is the API running at {process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}?</div>
 );
 export const tooltipStyle = { background: "#151833", border: "1px solid #262A52", borderRadius: 12, color: "#E8E9FA" };
+
+export function RoleGate({ allow, role, children }: { allow: string[]; role?: string; children: ReactNode }) {
+  if (role && allow.includes(role)) return <>{children}</>;
+  return <div className="panel rounded-3xl p-10 text-center"><h1 className="font-display text-2xl font-semibold">Access restricted</h1><p className="mt-2 text-mist">Your account does not have access to this page. Ask a school administrator if you need it.</p></div>;
+}

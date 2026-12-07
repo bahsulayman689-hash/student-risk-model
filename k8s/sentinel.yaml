@@ -23,8 +23,13 @@ spec:
           ports: [{ containerPort: 8000 }]
           env:
             - { name: CORS_ORIGINS, value: "https://sentinel.example.com" }
-            - name: ADMIN_KEY
-              valueFrom: { secretKeyRef: { name: sentinel-secrets, key: admin-key, optional: true } }
+            - name: SECRET_KEY
+              valueFrom: { secretKeyRef: { name: sentinel-secrets, key: secret-key } }
+            - name: BOOTSTRAP_ADMIN_EMAIL
+              valueFrom: { secretKeyRef: { name: sentinel-secrets, key: admin-email } }
+            - name: BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: sentinel-secrets, key: admin-password } }
+            - { name: TEACHERS_SEE_WELLBEING, value: "false" }
           readinessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 5 }
           livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 20 }
           resources: { requests: { cpu: 250m, memory: 512Mi }, limits: { cpu: "2", memory: 2Gi } }

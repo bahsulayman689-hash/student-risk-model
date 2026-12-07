@@ -8,7 +8,7 @@ COPY backend/ .
 COPY data/final_student_dataset.csv /app/data/final_student_dataset.csv
 # Bake an initial model so the container starts instantly
 RUN python -m ml.train --data /app/data/final_student_dataset.csv --log /nonexistent.csv && rm -rf tests
-ENV DATA_PATH=/app/data/final_student_dataset.csv STATE_DIR=/state
+ENV DATA_PATH=/app/data/final_student_dataset.csv AUTH_DB=/state/auth.db
 RUN useradd -m app && mkdir -p /state && chown -R app /app /state
 USER app
 EXPOSE 8000

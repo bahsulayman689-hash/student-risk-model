@@ -4,7 +4,11 @@ services:
     ports: ["8000:8000"]
     environment:
       CORS_ORIGINS: http://localhost:3000
-      ADMIN_KEY: ${ADMIN_KEY:-}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in a .env file (long random string)}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:?set the first admin email}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?set the first admin password (10+ chars)}
+      BOOTSTRAP_ADMIN_ID: ${BOOTSTRAP_ADMIN_ID:-ADMIN001}
+      TEACHERS_SEE_WELLBEING: "false"
     volumes: ["state:/state"]
   web:
     build: { context: ./frontend, args: { NEXT_PUBLIC_API_URL: http://localhost:8000 } }

@@ -2,11 +2,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ErrorNote, Panel, Stat, Title, tooltipStyle } from "@/components/ui";
+import { ErrorNote, Panel, RoleGate, Stat, Title, tooltipStyle } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { api, Monitoring } from "@/lib/api";
 import { bandColor, pct } from "@/lib/risk";
 
 export default function Monitor() {
+  const { user } = useAuth();
+  return <RoleGate allow={["admin"]} role={user?.role}><MonitorInner /></RoleGate>;
+}
+
+function MonitorInner() {
   const [m, setM] = useState<Monitoring | null>(null);
   const [recent, setRecent] = useState<Awaited<ReturnType<typeof api.recent>>>([]);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");

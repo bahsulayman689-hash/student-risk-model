@@ -59,3 +59,19 @@ def test_retrain_uses_feedback(client):
     r = client.post("/retrain").json()
     assert r["feedback_rows"] >= 1 and r["metrics"]["auc"] > 0.7
     assert client.get("/health").json()["model_version"] == r["version"]
+
+
+def test_preview_is_not_logged(client):
+    before = client.get("/monitoring").json()["total_predictions"]
+    client.post("/predict?log=false", json=HIGH)
+    assert client.get("/monitoring").json()["total_predictions"] == before
+
+
+def test_recommend_lowers_risk(client):
+    r = client.post("/recommend", json={"stress_level_scale": 6, "burnout_score": 6, "attendance_rate": 50}).json()
+    assert r["actions"] and all(a["reduction"] > 0 for a in r["actions"])
+    assert r["actions"] == sorted(r["actions"], key=lambda a: -a["reduction"])
+
+
+def test_root(client):
+    assert client.get("/").json()["docs"] == "/docs"

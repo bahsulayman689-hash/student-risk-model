@@ -2,6 +2,26 @@
 
 Early-warning system. Next.js 14 + Tailwind + Framer Motion frontend, FastAPI backend, gradient-boosted model (AUC 0.989 on a held-out 20%).
 
+## Access and roles
+Staff sign in with **school email or school ID** + password. Student accounts are created by an admin and sign in with their own school email; each account is linked to a `student_id` in the dataset and can view only its own risk summary.
+
+| Role | Can do |
+|---|---|
+| student | View only the risk summary linked to their student ID. |
+| teacher | Score students, cohort upload, feedback. Sees only their own saved predictions. Wellbeing signals hidden and ignored (set `TEACHERS_SEE_WELLBEING=true` to allow). |
+| counselor | Everything a teacher can, plus wellbeing signals and all saved predictions. |
+| admin | Everything, plus Monitoring, retraining, user management and the audit log. |
+
+Passwords are hashed with scrypt, sessions are 8-hour JWTs, 5 failed logins lock an account for 15 minutes, and sign-ins, saved predictions, uploads, feedback and retrains are written to the audit log.
+
+First run needs a `.env` file next to `docker-compose.yml`:
+```
+SECRET_KEY=<long random string>
+BOOTSTRAP_ADMIN_EMAIL=you@school.edu
+BOOTSTRAP_ADMIN_PASSWORD=<10+ characters>
+```
+Then sign in as that admin and create student accounts under **Users and audit**, using each student's own email and the matching dataset `student_id`. The bootstrap admin email is reserved for the admin account. Student passwords must be at least 10 characters. Create teacher/counselor accounts from the same page. CLI alternative: `python -m app.manage create --email ... --staff-id ... --name ... --role teacher --password ...`
+
 ## Run
 ```bash
 docker compose up --build        # UI http://localhost:3000  API docs http://localhost:8000/docs
@@ -10,7 +30,7 @@ cd backend && pip install -r requirements-dev.txt && python -m ml.train && uvico
 cd frontend && npm install && npm run dev
 ```
 ## Test
-`cd backend && pytest` and `cd frontend && npm test`
+`cd backend && pytest` (24 tests) and `cd frontend && npm test`
 
 ## ML loop
 1. Every prediction is appended to `data/predictive_log.csv` (features, probability, model version).

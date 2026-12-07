@@ -8,5 +8,6 @@ __pycache__/
 backend/artifacts/
 backend/error.txt
 data/*.csv
+data/*.db
 .env
 .env.*

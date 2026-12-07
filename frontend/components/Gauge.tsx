@@ -1,6 +1,13 @@
 "use client";
-import { motion } from "framer-motion";
+import { animate, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { bandFor, colorFor, pct } from "@/lib/risk";
+
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(to); const from = useRef(to);
+  useEffect(() => { const c = animate(from.current, to, { duration: 0.6, ease: "easeOut", onUpdate: (v) => { from.current = v; setN(v); } }); return () => c.stop(); }, [to]);
+  return <>{pct(n)}</>;
+}
 
 export default function Gauge({ value }: { value: number | null }) {
   const R = 110, C = Math.PI * R;
@@ -16,7 +23,7 @@ export default function Gauge({ value }: { value: number | null }) {
           return <line key={t} x1={x} y1={y} x2={x2} y2={y2} stroke="#0C0E1F" strokeWidth="3" />; })}
       </svg>
       <div className="absolute inset-x-0 bottom-0 text-center">
-        <div className="font-display text-6xl font-semibold tabular-nums" style={{ color: value === null ? "#A7ABD0" : color }}>{value === null ? "—" : pct(v)}</div>
+        <div className="font-display text-6xl font-semibold tabular-nums" style={{ color: value === null ? "#A7ABD0" : color }}>{value === null ? "—" : <CountUp to={v} />}</div>
         <div className="mt-1 text-sm text-mist">{value === null ? "Run an analysis to see the risk" : `${bandFor(v)} risk of academic failure or dropout`}</div>
       </div>
     </div>
