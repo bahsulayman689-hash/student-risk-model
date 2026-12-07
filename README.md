@@ -45,3 +45,9 @@ cd frontend && npm install && npm run dev
 
 ## Deploy
 `k8s/sentinel.yaml` (replace `OWNER`, hosts). CI/CD in `.github/workflows/ci.yml` tests, builds images to GHCR and rolls out. Backend runs 1 replica because the log is a CSV on a RWO volume; move it to Postgres to scale out.
+
+### Vercel frontend
+In Vercel, import this repository and set the project **Root Directory** to `frontend`. The `frontend/vercel.json` config selects Next.js. Set `NEXT_PUBLIC_API_URL` to the deployed API's HTTPS URL in the Vercel project environment variables, then redeploy. The backend must be deployed separately and configured to allow the Vercel site's origin in `CORS_ORIGINS`.
+
+### Fly.io backend
+The root `fly.toml` selects `backend/Dockerfile` for this monorepo. The API also requires a persistent `state` volume and the `SECRET_KEY`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, and `CORS_ORIGINS` environment variables. The Dockerfile expects `data/final_student_dataset.csv` in the build context; this local student dataset is intentionally not tracked by Git. Do not deploy it to a third-party builder unless you are authorized to share that data. Use an approved private-data deployment method before running `fly deploy`.
