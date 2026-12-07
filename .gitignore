@@ -1,0 +1,12 @@
+node_modules/
+.next/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+**/.venv/
+backend/artifacts/
+backend/error.txt
+data/*.csv
+.env
+.env.*

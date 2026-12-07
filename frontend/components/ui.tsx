@@ -1,0 +1,17 @@
+"use client";
+import { ReactNode } from "react";
+
+export const Panel = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
+  <section className={`panel rounded-3xl p-5 md:p-6 ${className}`}>{children}</section>
+);
+export const Title = ({ title, sub }: { title: string; sub?: string }) => (
+  <header className="mb-6"><h1 className="font-display text-3xl font-semibold md:text-4xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-mist">{sub}</p>}</header>
+);
+export const Stat = ({ label, value, hint, color }: { label: string; value: ReactNode; hint?: string; color?: string }) => (
+  <div className="panel rounded-2xl p-4"><div className="text-sm text-mist">{label}</div>
+    <div className="mt-1 font-display text-3xl font-semibold tabular-nums" style={{ color }}>{value}</div>{hint && <div className="mt-1 text-xs text-mist">{hint}</div>}</div>
+);
+export const ErrorNote = ({ msg }: { msg: string }) => (
+  <div role="alert" className="rounded-2xl border border-coral/40 bg-coral/10 p-4 text-sm text-coral">{msg}. Is the API running at {process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}?</div>
+);
+export const tooltipStyle = { background: "#151833", border: "1px solid #262A52", borderRadius: 12, color: "#E8E9FA" };

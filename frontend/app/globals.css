@@ -1,0 +1,12 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { color-scheme: dark; }
+html, body { background: #0C0E1F; }
+body { color: #E8E9FA; font-family: 'DM Sans Variable', system-ui, sans-serif;
+  background-image: radial-gradient(900px 500px at 85% -10%, rgba(124,108,255,.22), transparent 60%), radial-gradient(700px 500px at -10% 110%, rgba(61,219,176,.10), transparent 60%); background-attachment: fixed; }
+h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif; letter-spacing: -0.02em; }
+.panel { background: rgba(21,24,51,.72); border: 1px solid #262A52; backdrop-filter: blur(10px); }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #262A52; outline: none; width: 100%; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #7C6CFF; border: 3px solid #0C0E1F; box-shadow: 0 0 0 1px #7C6CFF; cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #7C6CFF; border: 3px solid #0C0E1F; cursor: pointer; }
+:focus-visible { outline: 2px solid #7C6CFF; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

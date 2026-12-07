@@ -1,0 +1,14 @@
+services:
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    ports: ["8000:8000"]
+    environment:
+      CORS_ORIGINS: http://localhost:3000
+      ADMIN_KEY: ${ADMIN_KEY:-}
+    volumes: ["state:/state"]
+  web:
+    build: { context: ./frontend, args: { NEXT_PUBLIC_API_URL: http://localhost:8000 } }
+    ports: ["3000:3000"]
+    depends_on: [api]
+volumes:
+  state:
