@@ -1,4 +1,4 @@
-<p align="center"><img src="frontend/public/logo.svg" width="96" alt="Sentinel logo"></p>
+<p align="center"><img src="logo.svg" width="96" alt="Sentinel logo"></p>
 
 # Sentinel: Student Risk AI
 
