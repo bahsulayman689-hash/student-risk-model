@@ -1,5 +1,5 @@
-<p align="center"><img src="logo_login.png" width="96" alt="Sentinel logo"></p>
-<p align="center"><img src="logo_sheet.png" width="96" alt="Sentinel logo"></p>
+<p align="center"><img src="logo_login.png" width="200" alt="Sentinel logo"></p>
+<p align="center"><img src="logo_sheet.png" width="200" alt="Sentinel logo"></p>
 # Sentinel: Student Risk AI
 
 Early-warning system for school staff. Next.js 14 + Tailwind + Framer Motion frontend, FastAPI backend, gradient-boosted models (AUC 0.989 full model, 0.78 academic-only model for teachers, on a held-out 20%).
