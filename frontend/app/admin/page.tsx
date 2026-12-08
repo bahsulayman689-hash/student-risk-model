@@ -16,7 +16,7 @@ function AdminInner({ me }: { me: User }) {
   const [err, setErr] = useState(""); const [ok, setOk] = useState("");
   const load = useCallback(() => { Promise.all([api.users(), api.audit()]).then(([u, a]) => { setUsers(u); setAudit(a); }).catch((e) => setErr(e.message)); }, []);
   useEffect(load, [load]);
-  const input = "mt-1 w-full rounded-xl border border-edge bg-ink/60 px-3 py-2.5 text-sm outline-none focus:border-iris";
+  const input = "mt-1 w-full rounded-xl border border-edge bg-surface/60 px-3 py-2.5 text-sm outline-none focus:border-iris";
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(""); setOk("");

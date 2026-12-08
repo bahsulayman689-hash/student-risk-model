@@ -101,7 +101,7 @@ export default function Studio() {
               <AnimatePresence>
                 {Math.abs(delta) >= 0.005 && !busy && (
                   <motion.div key={live?.probability} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                    className="absolute left-0 top-0 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold" style={{ background: (delta > 0 ? "#FF6B7A" : "#3DDBB0") + "22", color: delta > 0 ? "#FF6B7A" : "#3DDBB0" }}>
+                    className="absolute left-0 top-0 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: delta > 0 ? "rgb(var(--coral-rgb) / .13)" : "rgb(var(--mint-rgb) / .13)", color: delta > 0 ? "rgb(var(--coral-rgb))" : "rgb(var(--mint-rgb))" }}>
                     {delta > 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{(Math.abs(delta) * 100).toFixed(1)} pts
                   </motion.div>)}
               </AnimatePresence>
@@ -136,8 +136,8 @@ export default function Studio() {
                 <ul className="space-y-2.5">
                   {live.explanation.map((c, i) => (
                     <li key={c.feature} className="text-sm">
-                      <div className="mb-1 flex justify-between"><span>{c.label} <span className="text-mist">({Math.round(c.value * 100) / 100})</span></span><span className="tabular-nums" style={{ color: c.impact > 0 ? "#FF6B7A" : "#3DDBB0" }}>{impactText(c.impact)}</span></div>
-                      <div className="h-1.5 rounded-full bg-edge"><motion.div className="h-full rounded-full" style={{ background: c.impact > 0 ? "#FF6B7A" : "#3DDBB0" }} initial={false} animate={{ width: `${(Math.abs(c.impact) / maxImpact) * 100}%` }} transition={{ delay: i * 0.03 }} /></div>
+                      <div className="mb-1 flex justify-between"><span>{c.label} <span className="text-mist">({Math.round(c.value * 100) / 100})</span></span><span className="tabular-nums" style={{ color: c.impact > 0 ? "rgb(var(--coral-rgb))" : "rgb(var(--mint-rgb))" }}>{impactText(c.impact)}</span></div>
+                      <div className="h-1.5 rounded-full bg-edge"><motion.div className="h-full rounded-full" style={{ background: c.impact > 0 ? "rgb(var(--coral-rgb))" : "rgb(var(--mint-rgb))" }} initial={false} animate={{ width: `${(Math.abs(c.impact) / maxImpact) * 100}%` }} transition={{ delay: i * 0.03 }} /></div>
                     </li>
                   ))}
                 </ul>

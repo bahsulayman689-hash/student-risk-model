@@ -5,6 +5,8 @@ import { useEffect } from "react";
 import { Activity, BrainCircuit, FileUp, Gauge, Loader2, LogOut, ShieldCheck, UserRound, Users } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Role } from "@/lib/api";
+import ThemeToggle from "@/components/ThemeToggle";
+import NotificationCenter from "@/components/NotificationCenter";
 
 const nav: { href: string; label: string; icon: any; roles: Role[] }[] = [
   { href: "/student", label: "My risk record", icon: UserRound, roles: ["student"] },
@@ -34,10 +36,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex min-h-screen max-w-[1400px] flex-col gap-6 p-4 md:flex-row md:p-6">
       <aside className="md:sticky md:top-6 md:h-[calc(100vh-3rem)] md:w-60 md:shrink-0">
         <div className="panel flex h-full flex-col rounded-3xl p-5">
-          <Link href="/" className="mb-8 flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-iris via-coral to-amber font-display text-lg font-bold text-ink">S</span>
-            <span className="font-display text-xl font-semibold leading-none">Sentinel<br /><span className="text-sm font-normal text-mist">student risk AI</span></span>
-          </Link>
+          <div className="relative z-40 mb-8 flex items-start justify-between gap-3">
+            <Link href="/" className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-iris via-coral to-amber font-display text-lg font-bold text-ink">S</span>
+              <span className="font-display text-xl font-semibold leading-none">Sentinel<br /><span className="text-sm font-normal text-mist">student risk AI</span></span>
+            </Link>
+            <div className="flex shrink-0 items-center gap-2">
+              <NotificationCenter />
+              <ThemeToggle />
+            </div>
+          </div>
           <nav className="flex gap-2 overflow-x-auto md:flex-col">
             {nav.filter((n) => n.roles.includes(user.role)).map(({ href, label, icon: Icon }) => {
               const on = path === href;

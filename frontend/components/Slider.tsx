@@ -15,7 +15,7 @@ export default function Slider({ id, label, min, max, step, value, changed, onCh
           className="w-16 rounded-lg border border-transparent bg-transparent px-1 text-right tabular-nums text-iris outline-none transition hover:border-edge focus:border-iris" />
       </div>
       <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))}
-        style={{ background: `linear-gradient(90deg, #7C6CFF ${p}%, #262A52 ${p}%)`, boxShadow: hover ? "0 0 12px rgba(124,108,255,.35)" : "none" }} />
+        style={{ background: `linear-gradient(90deg, rgb(var(--iris-rgb)) ${p}%, var(--grid-color) ${p}%)`, boxShadow: hover ? "0 0 12px var(--range-glow)" : "none" }} />
     </div>
   );
 }

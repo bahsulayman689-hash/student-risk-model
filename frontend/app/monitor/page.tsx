@@ -40,12 +40,12 @@ function MonitorInner() {
         </div>
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel><h2 className="mb-4 font-display text-xl font-semibold">Daily volume and average risk</h2>
-            <div className="h-64"><ResponsiveContainer><AreaChart data={m.daily}><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7C6CFF" stopOpacity={0.6} /><stop offset="100%" stopColor="#7C6CFF" stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid stroke="#262A52" vertical={false} /><XAxis dataKey="date" stroke="#A7ABD0" fontSize={12} /><YAxis stroke="#A7ABD0" fontSize={12} /><Tooltip contentStyle={tooltipStyle} />
-              <Area type="monotone" dataKey="count" stroke="#7C6CFF" strokeWidth={2} fill="url(#g)" /></AreaChart></ResponsiveContainer></div></Panel>
+            <div className="h-64"><ResponsiveContainer><AreaChart data={m.daily}><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="rgb(var(--iris-rgb))" stopOpacity={0.6} /><stop offset="100%" stopColor="rgb(var(--iris-rgb))" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid stroke="var(--grid-color)" vertical={false} /><XAxis dataKey="date" stroke="var(--chart-label)" fontSize={12} /><YAxis stroke="var(--chart-label)" fontSize={12} /><Tooltip contentStyle={tooltipStyle} />
+              <Area type="monotone" dataKey="count" stroke="rgb(var(--iris-rgb))" strokeWidth={2} fill="url(#g)" /></AreaChart></ResponsiveContainer></div></Panel>
           <Panel><h2 className="mb-1 font-display text-xl font-semibold">Feature drift (PSI)</h2><p className="mb-3 text-xs text-mist">Above 0.25 means live data no longer looks like training data.</p>
-            {m.drift.length ? <div className="h-60"><ResponsiveContainer><BarChart data={m.drift.slice(0, 8)} layout="vertical" margin={{ left: 40 }}><CartesianGrid stroke="#262A52" horizontal={false} /><XAxis type="number" stroke="#A7ABD0" fontSize={12} /><YAxis type="category" dataKey="label" stroke="#A7ABD0" fontSize={11} width={120} /><Tooltip contentStyle={tooltipStyle} />
-              <ReferenceLine x={0.25} stroke="#FFB547" strokeDasharray="4 4" /><Bar dataKey="psi" radius={6}>{m.drift.slice(0, 8).map((d) => <Cell key={d.feature} fill={d.psi > 0.25 ? "#FF6B7A" : "#7C6CFF"} />)}</Bar></BarChart></ResponsiveContainer></div>
+            {m.drift.length ? <div className="h-60"><ResponsiveContainer><BarChart data={m.drift.slice(0, 8)} layout="vertical" margin={{ left: 40 }}><CartesianGrid stroke="var(--grid-color)" horizontal={false} /><XAxis type="number" stroke="var(--chart-label)" fontSize={12} /><YAxis type="category" dataKey="label" stroke="var(--chart-label)" fontSize={11} width={120} /><Tooltip contentStyle={tooltipStyle} />
+              <ReferenceLine x={0.25} stroke="rgb(var(--amber-rgb))" strokeDasharray="4 4" /><Bar dataKey="psi" radius={6}>{m.drift.slice(0, 8).map((d) => <Cell key={d.feature} fill={d.psi > 0.25 ? "rgb(var(--coral-rgb))" : "rgb(var(--iris-rgb))"} />)}</Bar></BarChart></ResponsiveContainer></div>
               : <p className="py-16 text-center text-sm text-mist">Drift appears once enough predictions are logged.</p>}</Panel>
         </div>
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

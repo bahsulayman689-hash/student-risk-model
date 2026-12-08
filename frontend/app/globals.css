@@ -1,12 +1,63 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-:root { color-scheme: dark; }
-html, body { background: #0C0E1F; }
-body { color: #E8E9FA; font-family: 'DM Sans Variable', system-ui, sans-serif;
-  background-image: radial-gradient(900px 500px at 85% -10%, rgba(124,108,255,.22), transparent 60%), radial-gradient(700px 500px at -10% 110%, rgba(61,219,176,.10), transparent 60%); background-attachment: fixed; }
+:root {
+  color-scheme: dark;
+  --page-bg: #0C0E1F;
+  --page-fg: #E8E9FA;
+  --panel-rgb: 21 24 51;
+  --edge-rgb: 38 42 82;
+  --mist-rgb: 167 171 208;
+  --surface-rgb: 12 14 31;
+  --iris-rgb: 124 108 255;
+  --coral-rgb: 255 107 122;
+  --amber-rgb: 255 181 71;
+  --mint-rgb: 61 219 176;
+  --grid-color: #262A52;
+  --chart-label: #A7ABD0;
+  --panel-alpha: .72;
+  --range-thumb-border: #0C0E1F;
+  --range-glow: rgba(124,108,255,.35);
+}
+html, body { min-height: 100%; background: var(--page-bg); }
+body {
+  color: var(--page-fg);
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  background-image: radial-gradient(900px 500px at 85% -10%, rgba(124,108,255,.22), transparent 60%), radial-gradient(700px 500px at -10% 110%, rgba(61,219,176,.10), transparent 60%);
+  background-attachment: fixed;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #F4F3F0;
+  --page-fg: #202136;
+  --panel-rgb: 255 255 255;
+  --edge-rgb: 213 213 226;
+  --mist-rgb: 82 87 111;
+  --surface-rgb: 255 255 255;
+  --iris-rgb: 101 83 215;
+  --coral-rgb: 194 59 78;
+  --amber-rgb: 145 91 0;
+  --mint-rgb: 18 119 92;
+  --grid-color: #DFDFE8;
+  --chart-label: #555A70;
+  --panel-alpha: .94;
+  --range-thumb-border: #FFFFFF;
+  --range-glow: rgba(101,83,215,.24);
+  background-color: var(--page-bg);
+}
+[data-theme="light"] body {
+  background-image: radial-gradient(900px 500px at 85% -10%, rgba(124,108,255,.09), transparent 60%), radial-gradient(700px 500px at -10% 110%, rgba(61,219,176,.07), transparent 60%);
+}
 h1, h2, h3, .font-display { font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif; letter-spacing: -0.02em; }
-.panel { background: rgba(21,24,51,.72); border: 1px solid #262A52; backdrop-filter: blur(10px); }
-input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #262A52; outline: none; width: 100%; }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #7C6CFF; border: 3px solid #0C0E1F; box-shadow: 0 0 0 1px #7C6CFF; cursor: pointer; }
-input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #7C6CFF; border: 3px solid #0C0E1F; cursor: pointer; }
-:focus-visible { outline: 2px solid #7C6CFF; outline-offset: 2px; }
+.panel { background: rgb(var(--panel-rgb) / var(--panel-alpha)); border: 1px solid rgb(var(--edge-rgb)); backdrop-filter: blur(10px); }
+.login-brand-panel { background: linear-gradient(135deg, rgb(var(--iris-rgb) / .28), var(--page-bg) 52%, rgb(var(--coral-rgb) / .18)); }
+[data-theme="light"] .panel { box-shadow: 0 12px 32px rgb(26 28 54 / .045); }
+[data-theme="light"] .text-white { color: var(--page-fg); }
+[data-theme="light"] .hover\:text-white:hover { color: var(--page-fg); }
+[data-theme="light"] .hover\:bg-white\/5:hover { background-color: rgb(32 33 54 / .055); }
+[data-theme="light"] .bg-white\/5 { background-color: rgb(32 33 54 / .055); }
+[data-theme="light"] .bg-iris.text-ink,
+[data-theme="light"] .bg-gradient-to-r.text-ink { color: #FFFFFF; }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: rgb(var(--edge-rgb)); outline: none; width: 100%; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: rgb(var(--iris-rgb)); border: 3px solid var(--range-thumb-border); box-shadow: 0 0 0 1px rgb(var(--iris-rgb)); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: rgb(var(--iris-rgb)); border: 3px solid var(--range-thumb-border); cursor: pointer; }
+:focus-visible { outline: 2px solid rgb(var(--iris-rgb)); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

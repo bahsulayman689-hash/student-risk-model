@@ -20,7 +20,7 @@ export default function Model() {
           <Stat label="Recall" value={pct(m.metrics.recall, 1)} hint="at-risk students caught" /><Stat label="F1" value={m.metrics.f1} />
         </div>
         <Panel><h2 className="mb-4 font-display text-xl font-semibold">What the model relies on most</h2>
-          <div className="h-96"><ResponsiveContainer><BarChart data={imp} layout="vertical" margin={{ left: 60 }}><CartesianGrid stroke="#262A52" horizontal={false} /><XAxis type="number" stroke="#A7ABD0" fontSize={12} /><YAxis type="category" dataKey="name" stroke="#A7ABD0" fontSize={12} width={150} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="value" fill="#7C6CFF" radius={6} /></BarChart></ResponsiveContainer></div>
+          <div className="h-96"><ResponsiveContainer><BarChart data={imp} layout="vertical" margin={{ left: 60 }}><CartesianGrid stroke="var(--grid-color)" horizontal={false} /><XAxis type="number" stroke="var(--chart-label)" fontSize={12} /><YAxis type="category" dataKey="name" stroke="var(--chart-label)" fontSize={12} width={150} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="value" fill="rgb(var(--iris-rgb))" radius={6} /></BarChart></ResponsiveContainer></div>
           <p className="mt-2 text-xs text-mist">Permutation importance: the AUC lost when a feature is shuffled. Version {m.version}, trained on {m.rows.toLocaleString()} rows ({m.feedback_rows} from feedback).</p></Panel>
       </div>)}
     </>

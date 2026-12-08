@@ -14,7 +14,7 @@ export const Stat = ({ label, value, hint, color }: { label: string; value: Reac
 export const ErrorNote = ({ msg }: { msg: string }) => (
   <div role="alert" className="rounded-2xl border border-coral/40 bg-coral/10 p-4 text-sm text-coral">{msg}. Is the API running at {process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}?</div>
 );
-export const tooltipStyle = { background: "#151833", border: "1px solid #262A52", borderRadius: 12, color: "#E8E9FA" };
+export const tooltipStyle = { background: "rgb(var(--panel-rgb))", border: "1px solid rgb(var(--edge-rgb))", borderRadius: 12, color: "var(--page-fg)" };
 
 export function RoleGate({ allow, role, children }: { allow: string[]; role?: string; children: ReactNode }) {
   if (role && allow.includes(role)) return <>{children}</>;
