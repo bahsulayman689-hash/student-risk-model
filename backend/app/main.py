@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from ml.features import FEATURES, FEATURE_NAMES
 from ml.train import train
 from app import auth, config
-from app.schemas import FeedbackIn, StudentFeatures
+from app.schemas import FeedbackIn, StudentFeatures, StudentProfileIn, StudentReportIn
 from app.service import Service, band
 
 app = FastAPI(title="Student Risk AI", version="2.0.0")
@@ -139,6 +139,39 @@ def student_record(user=Depends(auth.require("student"))):
     }
 
 
+@app.get("/student/profile")
+def get_student_profile(user=Depends(auth.require("student"))):
+    profile = auth.student_profile(user["id"])
+    if profile is None:
+        raise HTTPException(404, "Student profile not found")
+    return profile
+
+
+@app.put("/student/profile")
+def save_student_profile(profile: StudentProfileIn, user=Depends(auth.require("student"))):
+    saved = auth.update_student_profile(user["id"], profile.model_dump())
+    if saved is None:
+        raise HTTPException(404, "Student profile not found")
+    return saved
+
+
+@app.post("/student-reports")
+def submit_student_report(report: StudentReportIn, user=Depends(auth.require(*STAFF))):
+    saved = auth.create_student_report(user["id"], report.model_dump())
+    auth.audit(user["id"], user["email"], "student_details_shared", f"report {saved['id']}")
+    return saved
+
+
+@app.get("/admin/student-reports")
+def admin_student_reports(user=Depends(auth.require("admin"))):
+    return auth.list_student_reports()
+
+
+@app.get("/admin/student-reports/notifications")
+def admin_student_report_notifications(user=Depends(auth.require("admin"))):
+    return auth.list_student_report_notifications()
+
+
 @app.get("/model")
 def model_info(user=Depends(auth.require(*STAFF))):
     m, h = svc.meta, hidden(user)
@@ -197,7 +230,11 @@ def recent(n: int = 20, user=Depends(auth.require(*STAFF))):
     if user["role"] == "teacher":  # teachers only see predictions they saved themselves
         log = log[log["user_id"].astype(str) == str(user["id"])]
     log = log.tail(min(n, 200))
-    return log[["prediction_id", "timestamp", "probability", "risk_band", "actual"]].fillna("").iloc[::-1].to_dict("records")
+    recent_rows = log[["prediction_id", "timestamp", "probability", "risk_band", "actual"]].copy()
+    recent_rows["timestamp"] = recent_rows["timestamp"].fillna("")
+    recent_rows["risk_band"] = recent_rows["risk_band"].fillna("")
+    recent_rows["actual"] = recent_rows["actual"].map(lambda value: "" if pd.isna(value) else value)
+    return recent_rows.iloc[::-1].to_dict("records")
 
 
 # ---------------- admin only ----------------

@@ -1,4 +1,4 @@
-import { Monitoring, Role, StudentRecord } from "@/lib/api";
+import { Monitoring, Role, StudentRecord, StudentReportNotification } from "@/lib/api";
 import { pct } from "./risk";
 
 export type NotificationItem = {
@@ -11,6 +11,21 @@ export type NotificationItem = {
 };
 
 export type NotificationDismissalReason = "escape" | "close-button" | "outside-pointer" | "bell-toggle";
+
+export type NotificationPanelAnchor = Pick<DOMRect, "right" | "bottom">;
+export type NotificationPanelPosition = { left: number; top: number };
+
+export function notificationPanelPosition(
+  anchor: NotificationPanelAnchor,
+  viewportWidth: number,
+  viewportHeight: number,
+  panelWidth = 352,
+): NotificationPanelPosition {
+  const width = Math.min(panelWidth, Math.max(0, viewportWidth - 16));
+  const left = Math.max(8, Math.min(anchor.right - width, viewportWidth - width - 8));
+  const top = Math.max(8, Math.min(anchor.bottom + 8, viewportHeight - 160));
+  return { left, top };
+}
 
 export function dismissNotificationPanel(
   reason: NotificationDismissalReason,
@@ -70,6 +85,17 @@ export function monitoringNotifications(alerts: Monitoring["alerts"]): Notificat
     description: alert,
     href: "/monitor",
     tone: "system",
+  }));
+}
+
+export function studentReportNotifications(reports: StudentReportNotification[]): NotificationItem[] {
+  return reports.map((report) => ({
+    id: `student-report:${report.id}`,
+    title: "Student details shared",
+    description: "A staff member shared student details for administrator review.",
+    timestamp: report.created_at,
+    href: "/admin",
+    tone: "personal",
   }));
 }
 

@@ -15,6 +15,13 @@ export type Monitoring = {
 export type Role = "student" | "teacher" | "counselor" | "admin";
 export type User = { id: number; name: string; email: string; staff_id: string; student_id: string | null; role: Role; active: boolean; can_see_wellbeing: boolean; created_at: string };
 export type StudentRecord = { student_id: string; probability: number; risk_band: string; model_version: string };
+export type StudentProfile = { student_phone: string; guardian_name: string; guardian_email: string; guardian_phone: string };
+export type StudentReport = StudentProfile & {
+  id: number; student_name: string; student_id: string; student_email: string; note: string;
+  sender_name: string; sender_email: string; created_at: string;
+};
+export type StudentReportNotification = { id: number; created_at: string };
+export type StudentReportInput = Omit<StudentReport, "id" | "sender_name" | "sender_email" | "created_at">;
 const KEY = "sentinel_token";
 export const getToken = () => (typeof window === "undefined" ? null : sessionStorage.getItem(KEY));
 export const setToken = (t: string | null) => (t ? sessionStorage.setItem(KEY, t) : sessionStorage.removeItem(KEY));
@@ -37,6 +44,11 @@ export const api = {
   audit: () => req<{ ts: string; actor: string; action: string; detail: string }[]>("/admin/audit?n=60"),
   model: () => req<ModelInfo>("/model"),
   studentRecord: (signal?: AbortSignal) => req<StudentRecord>("/student/me", { signal }),
+  studentProfile: (signal?: AbortSignal) => req<StudentProfile>("/student/profile", { signal }),
+  saveStudentProfile: (profile: StudentProfile) => req<StudentProfile>("/student/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile) }),
+  submitStudentReport: (report: StudentReportInput) => req<{ id: number; created_at: string }>("/student-reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(report) }),
+  adminStudentReports: (signal?: AbortSignal) => req<StudentReport[]>("/admin/student-reports", { signal }),
+  adminStudentReportNotifications: (signal?: AbortSignal) => req<StudentReportNotification[]>("/admin/student-reports/notifications", { signal }),
   recommend: (body: Record<string, number>) => req<Recommendation>("/recommend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   predict: (body: Record<string, number>, log = true) => req<Prediction>(`/predict?log=${log}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   feedback: (prediction_id: string, actual: number) => req<{ ok: boolean }>("/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prediction_id, actual }) }),

@@ -26,11 +26,20 @@ def init():
         c.executescript("""
         CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, staff_id TEXT UNIQUE NOT NULL,
           name TEXT NOT NULL, role TEXT NOT NULL, password_hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
-          created_at TEXT NOT NULL, student_id TEXT);
+          created_at TEXT NOT NULL, student_id TEXT, student_phone TEXT NOT NULL DEFAULT '',
+          guardian_name TEXT NOT NULL DEFAULT '', guardian_email TEXT NOT NULL DEFAULT '',
+          guardian_phone TEXT NOT NULL DEFAULT '');
+        CREATE TABLE IF NOT EXISTS student_reports(
+          id INTEGER PRIMARY KEY, sender_id INTEGER NOT NULL, student_name TEXT NOT NULL, student_id TEXT NOT NULL,
+          student_email TEXT NOT NULL, student_phone TEXT NOT NULL, guardian_name TEXT NOT NULL,
+          guardian_email TEXT NOT NULL, guardian_phone TEXT NOT NULL, note TEXT NOT NULL, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts TEXT NOT NULL, user_id INTEGER, actor TEXT, action TEXT NOT NULL, detail TEXT);""")
         columns = {row["name"] for row in c.execute("PRAGMA table_info(users)")}
         if "student_id" not in columns:
             c.execute("ALTER TABLE users ADD COLUMN student_id TEXT")
+        for column in ("student_phone", "guardian_name", "guardian_email", "guardian_phone"):
+            if column not in columns:
+                c.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         c.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_student_id_unique ON users(student_id) WHERE student_id IS NOT NULL")
         if c.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0 and config.BOOTSTRAP_ADMIN_EMAIL and config.BOOTSTRAP_ADMIN_PASSWORD:
             create_user(config.BOOTSTRAP_ADMIN_EMAIL, config.BOOTSTRAP_ADMIN_ID, "Administrator", "admin", config.BOOTSTRAP_ADMIN_PASSWORD)
@@ -98,6 +107,66 @@ def get_user(uid: int):
 def list_users():
     with _db() as c:
         return [public(r) for r in c.execute("SELECT * FROM users ORDER BY id")]
+
+
+def student_profile(uid: int) -> dict | None:
+    with _db() as c:
+        row = c.execute(
+            "SELECT student_phone, guardian_name, guardian_email, guardian_phone FROM users WHERE id=? AND role='student'",
+            (uid,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def update_student_profile(uid: int, profile: dict) -> dict | None:
+    with _db() as c:
+        c.execute(
+            """UPDATE users SET student_phone=?, guardian_name=?, guardian_email=?, guardian_phone=?
+               WHERE id=? AND role='student'""",
+            (
+                profile["student_phone"], profile["guardian_name"], profile["guardian_email"],
+                profile["guardian_phone"], uid,
+            ),
+        )
+    return student_profile(uid)
+
+
+def create_student_report(sender_id: int, report: dict) -> dict:
+    created_at = datetime.now(timezone.utc).isoformat()
+    with _db() as c:
+        cursor = c.execute(
+            """INSERT INTO student_reports(
+              sender_id, student_name, student_id, student_email, student_phone,
+              guardian_name, guardian_email, guardian_phone, note, created_at
+            ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            (
+                sender_id, report["student_name"], report["student_id"], report["student_email"],
+                report["student_phone"], report["guardian_name"], report["guardian_email"],
+                report["guardian_phone"], report["note"], created_at,
+            ),
+        )
+        report_id = cursor.lastrowid
+    return {"id": report_id, "created_at": created_at}
+
+
+def list_student_reports() -> list[dict]:
+    with _db() as c:
+        rows = c.execute(
+            """SELECT r.id, r.student_name, r.student_id, r.student_email, r.student_phone,
+                      r.guardian_name, r.guardian_email, r.guardian_phone, r.note, r.created_at,
+                      u.name AS sender_name, u.email AS sender_email
+               FROM student_reports r JOIN users u ON u.id=r.sender_id
+               ORDER BY r.id DESC"""
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_student_report_notifications() -> list[dict]:
+    with _db() as c:
+        rows = c.execute(
+            "SELECT id, created_at FROM student_reports ORDER BY id DESC"
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def set_active(uid: int, active: bool):

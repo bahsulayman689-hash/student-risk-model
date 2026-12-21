@@ -7,15 +7,17 @@ Early-warning system for school staff. Next.js 14 + Tailwind + Framer Motion fro
 ## What it does
 - **Risk studio:** drag any slider and the risk updates live. Shows the factors pushing risk up or down and the "biggest levers" (what-if changes that would lower risk the most). Live previews are never stored; only "Save to log" writes to `predictive_log.csv`.
 - **Cohort upload:** score a CSV of up to 50,000 students, filter by band, search by student ID.
+- **Student page and handoff:** students can maintain their contact and guardian details and view their private risk record. Staff can send student details to an admin-only inbox, with in-app notifications for administrators.
 - **Monitoring (admin):** PSI drift per feature, live accuracy from feedback, retrain button.
 - **My security:** optional face check after the password.
 
 ## Access and roles
-Staff sign in with **school email or school ID** + password. There is no public access. Students and parents have no accounts.
+Staff and students sign in with **school email or school ID** + password. There is no public access; administrators create student accounts, and parents do not sign in.
 
 | Role | Can do |
 |---|---|
-| teacher | Score students, cohort upload, feedback. Sees only their own saved predictions. Wellbeing signals are hidden, and scoring uses a separate academic-only model (see below). |
+| student | View their own risk record and update their contact and guardian details. |
+| teacher | Score students, cohort upload, feedback, and send student details to administrators. Sees only their own saved predictions. Wellbeing signals are hidden, and scoring uses a separate academic-only model (see below). |
 | counselor | Everything a teacher can, plus wellbeing signals, the full model and all saved predictions. |
 | admin | Everything, plus Monitoring, retraining, user management, face resets and the audit log. |
 

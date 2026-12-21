@@ -23,7 +23,12 @@ def test_lockout_after_repeated_failures(anon):
 
 
 def test_protected_routes_need_login(anon):
-    for method, path in [("post", "/predict"), ("post", "/recommend"), ("get", "/model"), ("get", "/monitoring"), ("get", "/log/recent"), ("get", "/student/me")]:
+    for method, path in [
+        ("post", "/predict"), ("post", "/recommend"), ("get", "/model"), ("get", "/monitoring"),
+        ("get", "/log/recent"), ("get", "/student/me"), ("get", "/student/profile"),
+        ("get", "/admin/student-reports"), ("get", "/admin/student-reports/notifications"),
+        ("post", "/student-reports"),
+    ]:
         assert getattr(anon, method)(path, **({"json": {}} if method == "post" else {})).status_code == 401
     assert anon.get("/health").status_code == 200
     assert anon.post("/predict", json={}, headers={"Authorization": "Bearer garbage"}).status_code == 401
@@ -87,6 +92,73 @@ def test_student_only_sees_own_risk_record(student):
     assert student.post("/predict", json={}).status_code == 403
 
 
+def test_student_profile_is_private_and_persists(student, teacher, client, app_):
+    from app import auth
+    from tests.conftest import _login
+
+    profile = {
+        "student_phone": "+1 (555) 010-4321",
+        "guardian_name": "Jordan Student",
+        "guardian_email": "guardian@school.test",
+        "guardian_phone": "555-010-9876",
+    }
+    saved = student.put("/student/profile", json=profile)
+    assert saved.status_code == 200
+    assert saved.json() == profile
+    assert student.get("/student/profile").json() == profile
+    assert "guardian_email" not in student.get("/auth/me").json()
+    assert all("guardian_email" not in account for account in client.get("/admin/users").json())
+    assert teacher.get("/student/profile").status_code == 403
+    assert student.put("/student/profile", json={**profile, "guardian_email": "not-an-email"}).status_code == 422
+    assert student.put("/student/profile", json={**profile, "student_phone": "call me"}).status_code == 422
+    assert student.put("/student/profile", json={**profile, "student_phone": "+++++++"}).status_code == 422
+
+    auth.create_user("student2@school.test", "", "Second Student", "student", PW, "student-0001")
+    second_student = _login(app_, "student-0001")
+    assert second_student.get("/student/profile").json() == {
+        "student_phone": "", "guardian_name": "", "guardian_email": "", "guardian_phone": "",
+    }
+    other_profile = {**profile, "guardian_email": "second-guardian@school.test"}
+    assert second_student.put("/student/profile", json=other_profile).json() == other_profile
+    assert student.get("/student/profile").json() == profile
+
+
+def test_staff_can_submit_reports_but_only_admin_can_read_them(teacher, counselor, student, client):
+    payload = {
+        "student_name": "Taylor Student",
+        "student_id": "student-0000",
+        "student_email": "taylor@school.test",
+        "student_phone": "555-010-2222",
+        "guardian_name": "Morgan Student",
+        "guardian_email": "morgan@school.test",
+        "guardian_phone": "555-010-3333",
+        "note": "Please contact the family about attendance support.",
+    }
+    assert student.post("/student-reports", json=payload).status_code == 403
+    assert teacher.get("/admin/student-reports").status_code == 403
+    assert teacher.get("/admin/student-reports/notifications").status_code == 403
+    assert teacher.post("/student-reports", json={**payload, "student_email": "bad"}).status_code == 422
+    assert teacher.post("/student-reports", json={**payload, "guardian_phone": "------"}).status_code == 422
+
+    sent = teacher.post("/student-reports", json=payload)
+    assert sent.status_code == 200
+    assert sent.json()["id"] and sent.json()["created_at"]
+    assert counselor.post("/student-reports", json={**payload, "student_id": "student-0001"}).status_code == 200
+    reports = client.get("/admin/student-reports")
+    assert reports.status_code == 200
+    report = next(item for item in reports.json() if item["id"] == sent.json()["id"])
+    assert report["student_email"] == payload["student_email"]
+    assert report["guardian_phone"] == payload["guardian_phone"]
+    assert report["note"] == payload["note"]
+    assert report["sender_name"] == "Teacher"
+    assert student.get("/admin/student-reports").status_code == 403
+    notification = next(
+        item for item in client.get("/admin/student-reports/notifications").json()
+        if item["id"] == sent.json()["id"]
+    )
+    assert set(notification) == {"id", "created_at"}
+
+
 def test_admin_must_link_student_accounts_to_a_record(client):
     response = client.post("/admin/users", json={
         "name": "Unlinked student",
@@ -118,5 +190,5 @@ def test_existing_auth_database_migrates_student_id_column(tmp_path, monkeypatch
     with sqlite3.connect(db_path) as connection:
         columns = {row[1] for row in connection.execute("PRAGMA table_info(users)")}
         user = connection.execute("SELECT email, student_id FROM users").fetchone()
-    assert "student_id" in columns
+    assert {"student_id", "student_phone", "guardian_name", "guardian_email", "guardian_phone"} <= columns
     assert user == ("existing@school.test", None)

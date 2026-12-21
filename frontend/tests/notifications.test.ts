@@ -3,11 +3,28 @@ import {
   dismissNotificationPanel,
   monitoringNotifications,
   notificationStorageKey,
+  notificationPanelPosition,
   riskNotifications,
+  studentReportNotifications,
   studentNotifications,
 } from "../lib/notifications";
 
 describe("notification mappings", () => {
+  it("keeps the panel within narrow and short viewports while staying near the bell", () => {
+    expect(notificationPanelPosition({ right: 290, bottom: 56 }, 320, 640)).toEqual({
+      left: 8,
+      top: 64,
+    });
+    expect(notificationPanelPosition({ right: 1180, bottom: 700 }, 1280, 720)).toEqual({
+      left: 828,
+      top: 560,
+    });
+    expect(notificationPanelPosition({ right: 290, bottom: 80 }, 320, 120)).toEqual({
+      left: 8,
+      top: 8,
+    });
+  });
+
   it("only creates staff alerts for high risk and does not expose prediction identifiers", () => {
     const items = riskNotifications([
       { prediction_id: "prediction-123", timestamp: "2026-12-08T05:00:00Z", probability: 0.91, risk_band: "High" },
@@ -36,6 +53,21 @@ describe("notification mappings", () => {
     });
     expect(notificationStorageKey(7, "admin")).not.toBe(notificationStorageKey(7, "teacher"));
     expect(notificationStorageKey(7, "admin")).not.toBe(notificationStorageKey(8, "admin"));
+  });
+
+  it("maps administrator report notifications without putting student contact details in their text", () => {
+    const [item] = studentReportNotifications([{
+      id: 8,
+      created_at: "2026-12-18T03:00:00Z",
+    }]);
+
+    expect(item).toMatchObject({
+      id: "student-report:8",
+      title: "Student details shared",
+      href: "/admin",
+      timestamp: "2026-12-18T03:00:00Z",
+    });
+    expect(item.description).not.toMatch(/Taylor|student-731|555-010|guardian@|Call the family/);
   });
 
   it("keeps monitoring alert IDs stable across reorder and insertion", () => {

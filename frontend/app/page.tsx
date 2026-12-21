@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, Check, Loader2, Save, Sparkles, ThumbsDown, ThumbsUp, Wand2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, Loader2, Save, Send, Sparkles, ThumbsDown, ThumbsUp, Wand2 } from "lucide-react";
 import Gauge from "@/components/Gauge";
 import Slider from "@/components/Slider";
 import { ErrorNote, Panel, Title } from "@/components/ui";
-import { api, Feature, Prediction, Recommendation } from "@/lib/api";
+import { api, Feature, Prediction, Recommendation, StudentReportInput } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { bandColor, impactText, pct } from "@/lib/risk";
 
@@ -61,6 +61,7 @@ export default function Studio() {
     <>
       <Title title="Who needs help before the term slips away?" sub="Drag any slider and the risk updates live. Then try the suggested changes to see how much a plan could help." />
       {user && !user.can_see_wellbeing && <p className="mb-4 rounded-2xl border border-edge px-4 py-3 text-sm text-mist">Wellbeing signals are visible to counselors only. This score uses academic, attendance and engagement signals, so ask a counselor to review any student who looks at risk.</p>}
+      <ShareStudentDetails />
       {err && <div className="mb-4"><ErrorNote msg={err} /></div>}
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <div className="space-y-6">
@@ -162,5 +163,95 @@ export default function Studio() {
         </div>
       </div>
     </>
+  );
+}
+
+const EMPTY_REPORT: StudentReportInput = {
+  student_name: "",
+  student_id: "",
+  student_email: "",
+  student_phone: "",
+  guardian_name: "",
+  guardian_email: "",
+  guardian_phone: "",
+  note: "",
+};
+
+function ShareStudentDetails() {
+  const [report, setReport] = useState<StudentReportInput>(EMPTY_REPORT);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const input = "mt-1 w-full rounded-xl border border-edge bg-surface/60 px-3 py-2.5 text-sm outline-none transition focus:border-iris focus:ring-2 focus:ring-iris/20";
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSending(true);
+    setError("");
+    setConfirmation("");
+    try {
+      const result = await api.submitStudentReport(report);
+      setReport(EMPTY_REPORT);
+      setConfirmation(`Sent to administrators · ${new Date(result.created_at).toLocaleString()}`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to send these details.");
+    } finally {
+      setSending(false);
+    }
+  };
+  const update = (key: keyof StudentReportInput, value: string) => setReport((current) => ({ ...current, [key]: value }));
+
+  return (
+    <Panel className="mb-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-semibold">Share student details with admin</h2>
+          <p className="mt-1 max-w-2xl text-sm text-mist">Send a private, timestamped handoff for administrators to follow up. Only administrators can view the submitted contact details.</p>
+        </div>
+        <span className="rounded-full border border-edge px-3 py-1 text-xs font-medium text-mist">Private staff handoff</span>
+      </div>
+      {error && <div className="mb-4"><ErrorNote msg={error} /></div>}
+      <form onSubmit={submit} className="space-y-4">
+        <fieldset disabled={sending} className="space-y-4 disabled:opacity-70">
+          <legend className="sr-only">Student and guardian information</legend>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="block text-sm">Student name
+              <input required maxLength={120} autoComplete="off" value={report.student_name} onChange={(event) => update("student_name", event.target.value)} className={input} />
+            </label>
+            <label className="block text-sm">Student ID
+              <input required maxLength={64} autoComplete="off" value={report.student_id} onChange={(event) => update("student_id", event.target.value)} className={input} />
+            </label>
+            <label className="block text-sm">Student school email
+              <input type="email" maxLength={254} autoComplete="off" value={report.student_email} onChange={(event) => update("student_email", event.target.value)} className={input} />
+            </label>
+            <label className="block text-sm">Student phone
+              <input type="tel" maxLength={25} autoComplete="off" value={report.student_phone} onChange={(event) => update("student_phone", event.target.value)} className={input} />
+            </label>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="block text-sm">Guardian name
+              <input maxLength={120} autoComplete="off" value={report.guardian_name} onChange={(event) => update("guardian_name", event.target.value)} className={input} />
+            </label>
+            <label className="block text-sm">Guardian email
+              <input type="email" maxLength={254} autoComplete="off" value={report.guardian_email} onChange={(event) => update("guardian_email", event.target.value)} className={input} />
+            </label>
+            <label className="block text-sm">Guardian phone
+              <input type="tel" maxLength={25} autoComplete="off" value={report.guardian_phone} onChange={(event) => update("guardian_phone", event.target.value)} className={input} />
+            </label>
+          </div>
+          <label className="block text-sm">Note for the administrator
+            <textarea required maxLength={1000} rows={3} value={report.note} onChange={(event) => update("note", event.target.value)} className={`${input} resize-y`} />
+            <span className="mt-1 block text-xs text-mist">Share only details needed for follow-up. {report.note.length}/1000</span>
+          </label>
+        </fieldset>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={sending} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-iris px-4 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-not-allowed disabled:opacity-50">
+            {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} aria-hidden="true" />}
+            {sending ? "Sending securely…" : "Send to administrators"}
+          </button>
+          {confirmation && <p role="status" aria-live="polite" className="text-sm font-medium text-mint">{confirmation}</p>}
+        </div>
+      </form>
+    </Panel>
   );
 }
