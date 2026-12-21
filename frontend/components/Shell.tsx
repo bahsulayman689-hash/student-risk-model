@@ -36,14 +36,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <div className="mx-auto flex min-h-screen max-w-[1400px] flex-col gap-6 p-4 md:flex-row md:p-6">
       <aside className="md:sticky md:top-6 md:h-[calc(100vh-3rem)] md:w-60 md:shrink-0">
         <div className="panel flex h-full flex-col rounded-3xl p-5">
-          <div className="relative z-40 mb-8 flex items-start justify-between gap-3">
-            <Link href="/" className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-iris via-coral to-amber font-display text-lg font-bold text-ink">S</span>
-              <span className="font-display text-xl font-semibold leading-none">Sentinel<br /><span className="text-sm font-normal text-mist">student risk AI</span></span>
+          <div className="relative z-40 mb-8 flex items-start justify-between gap-3 md:gap-0">
+            <Link href="/" className="flex items-center gap-3 md:gap-2">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-iris via-coral to-amber font-display text-lg font-bold text-ink md:h-8 md:w-8 md:rounded-xl md:text-base">S</span>
+              <span className="whitespace-nowrap font-display text-xl font-semibold leading-none md:text-lg">Sentinel<br /><span className="text-sm font-normal text-mist md:text-xs">student risk AI</span></span>
             </Link>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 md:gap-1.5">
               <NotificationCenter />
-              <ThemeToggle />
+              <ThemeToggle compactInSidebar />
             </div>
           </div>
           <nav className="flex gap-2 overflow-x-auto md:flex-col">

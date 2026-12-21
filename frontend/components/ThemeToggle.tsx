@@ -6,7 +6,7 @@ import { Moon, Sun } from "lucide-react";
 type Theme = "dark" | "light";
 const STORAGE_KEY = "sentinel-theme";
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ compactInSidebar = false }: { compactInSidebar?: boolean }) {
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
@@ -35,9 +35,9 @@ export default function ThemeToggle() {
       aria-label={`Switch to ${targetTheme} mode`}
       aria-pressed={theme === "light"}
       title={`Switch to ${targetTheme} mode`}
-      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-edge bg-surface/60 text-mist transition hover:border-iris hover:text-iris"
+      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-edge bg-surface/60 text-mist transition hover:border-iris hover:text-iris ${compactInSidebar ? "md:h-8 md:w-8 md:rounded-lg" : ""}`}
     >
-      <Icon size={18} aria-hidden="true" />
+      <Icon size={18} className={compactInSidebar ? "md:h-4 md:w-4" : ""} aria-hidden="true" />
     </button>
   );
 }
